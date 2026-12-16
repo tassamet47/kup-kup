@@ -1,0 +1,15 @@
+{
+  "name": "Küp Küp · Renkli küplerle istediğini inşa et",
+  "short_name": "Küp Küp",
+  "description": "Renk renk küpleri yerleştir, görselini küplere çevir, animasyonlu video al.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#3D8BFF",
+  "theme_color": "#3D8BFF",
+  "lang": "tr",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

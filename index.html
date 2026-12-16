@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Küp Küp · Renkli küplerle istediğini inşa et</title>
+<meta name="description" content="Renk renk küpleri istediğin gibi yerleştir, görselini milyonlarca küpe çevir. Tasarımını PNG olarak al ya da küplerin tek tek yerleştiği animasyonlu video olarak indir.">
+<meta name="theme-color" content="#3D8BFF">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Küp Küp · Renkli küplerle istediğini inşa et">
+<meta property="og:description" content="Görselini küplere çevir, küp küp inşa et, animasyonlu video olarak paylaş.">
+<meta property="og:url" content="https://tassamet47.github.io/kup-kup/">
+<meta property="og:image" content="https://tassamet47.github.io/kup-kup/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://tassamet47.github.io/kup-kup/og-image.png">
+<style>
+:root{--sky:#3D8BFF;--skyd:#1F5FD6;--ink:#17213A;--mu:#5C6784;--pn:#FFFFFF;--ln:#D7DFEE;--red:#E8323C;--grn:#4FB534;--yel:#FFD23F;--f:"Segoe UI Variable Display","Segoe UI",Roboto,"Helvetica Neue",Arial,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#8DB7EE;color:var(--ink);font:500 15px/1.4 var(--f)}
+button,input,select{font:inherit;color:inherit}
+#gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:crosshair}
+#gl.cam{cursor:grab}
+.bar{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));display:flex;gap:8px;align-items:center;z-index:5;pointer-events:none}
+.bar>*{pointer-events:auto}
+.logo{display:flex;align-items:center;gap:8px;background:var(--pn);padding:6px 12px 6px 6px;border-radius:14px;box-shadow:0 4px 0 #0002;font-weight:900;font-size:17px;letter-spacing:-.3px}
+.logo img{width:30px;height:30px;border-radius:9px}
+.cnt{background:#17213Ad9;color:#fff;padding:7px 12px;border-radius:12px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cnt small{opacity:.7;font-weight:600}
+.sp{flex:1}
+.b{border:0;background:var(--pn);border-radius:12px;padding:9px 13px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 #0000002e;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:transform .08s}
+.b:active{transform:translateY(3px);box-shadow:0 1px 0 #0000002e}
+.b.pr{background:var(--red);color:#fff;box-shadow:0 4px 0 #A81C24}
+.b.gr{background:var(--grn);color:#fff;box-shadow:0 4px 0 #2F7F1C}
+.b.yl{background:var(--yel);box-shadow:0 4px 0 #C99A00}
+.b:disabled{opacity:.5;pointer-events:none}
+.tools{position:fixed;left:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:5;background:#ffffffe8;padding:6px;border-radius:16px;box-shadow:0 5px 0 #0002}
+.t{width:46px;height:46px;border:0;border-radius:11px;background:transparent;display:grid;place-items:center;cursor:pointer;position:relative}
+.t svg{width:24px;height:24px}
+.t.on{background:var(--sky);color:#fff;box-shadow:0 3px 0 var(--skyd)}
+.t[data-k]::after{content:attr(data-k);position:absolute;right:3px;bottom:1px;font-size:9px;opacity:.45;font-weight:800}
+.t.on::after{opacity:.8}
+.sep{height:1px;background:var(--ln);margin:2px 4px}
+.bs{font-size:11px;font-weight:900;text-align:center;line-height:46px}
+.pal{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:5;display:flex;gap:5px;align-items:center;background:#ffffffe8;padding:7px;border-radius:16px;box-shadow:0 5px 0 #0002;max-width:calc(100% - 20px);overflow-x:auto;scrollbar-width:none}
+.pal::-webkit-scrollbar{display:none}
+.sw{flex:0 0 30px;height:30px;border-radius:8px;border:0;cursor:pointer;box-shadow:inset 0 -4px 0 #0003}
+.sw.on{outline:3px solid var(--ink);outline-offset:2px}
+.cur{flex:0 0 40px;height:40px;border-radius:10px;border:3px solid #fff;outline:2px solid var(--ink);position:relative;overflow:hidden;cursor:pointer}
+.cur input{position:absolute;inset:-10px;width:70px;height:70px;opacity:0;cursor:pointer}
+.hint{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#17213Ae6;color:#fff;padding:8px 14px;border-radius:12px;font-size:13px;z-index:4;text-align:center;pointer-events:none;transition:opacity .4s;max-width:92vw}
+.toast{position:fixed;left:50%;top:70px;transform:translate(-50%,-20px);opacity:0;background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;z-index:50;transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.md{position:fixed;inset:0;background:#0d1530a6;z-index:20;display:none;align-items:center;justify-content:center;padding:14px}
+.md.on{display:flex}
+.box{background:#F4F7FD;border-radius:20px;width:min(560px,100%);max-height:calc(100dvh - 28px);overflow:auto;box-shadow:0 8px 0 #0004;padding:18px}
+.box h2{font-size:21px;font-weight:900;letter-spacing:-.4px;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.box h2 .x{margin-left:auto;border:0;background:#E3E9F5;width:34px;height:34px;border-radius:10px;font-size:20px;cursor:pointer}
+.box p.s{color:var(--mu);font-size:13.5px;margin-bottom:12px}
+.f{margin:11px 0}
+.f>label{display:block;font-weight:800;font-size:13px;margin-bottom:5px}
+.f small{color:var(--mu);font-weight:500}
+.in{width:100%;border:2px solid var(--ln);background:#fff;border-radius:11px;padding:9px 11px;font-weight:700;outline:0}
+.in:focus{border-color:var(--sky)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>.f{flex:1;min-width:140px;margin:6px 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{border:2px solid var(--ln);background:#fff;border-radius:999px;padding:4px 11px;font-weight:800;font-size:13px;cursor:pointer}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ck{display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;margin:7px 0}
+.ck input{width:19px;height:19px;accent-color:var(--sky)}
+.drop{border:3px dashed #A9BBDD;border-radius:16px;padding:16px;text-align:center;cursor:pointer;background:#fff;font-weight:800}
+.drop.ov{border-color:var(--sky);background:#EAF2FF}
+.prev{display:flex;justify-content:center;margin:10px 0;background:repeating-conic-gradient(#e6ebf3 0 25%,#fff 0 50%) 0 0/16px 16px;border-radius:12px;padding:8px;min-height:90px;align-items:center}
+.prev canvas{max-width:100%;max-height:190px;image-rendering:pixelated}
+.info{background:#E7EEFB;border-radius:12px;padding:9px 12px;font-weight:700;font-size:13.5px}
+.info b{font-variant-numeric:tabular-nums}
+.act{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.rec{display:flex;flex-direction:column;align-items:center;gap:12px}
+.rec canvas,.rec video{max-width:100%;max-height:min(62dvh,560px);border-radius:12px;background:#000;box-shadow:0 5px 0 #0003}
+.pg{width:100%;height:12px;background:#DCE4F2;border-radius:99px;overflow:hidden}
+.pg i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),#FF7A45)}
+.menu .b{width:100%;justify-content:flex-start;margin:5px 0}
+.hr{height:1px;background:var(--ln);margin:12px 0}
+.foot{text-align:center;color:var(--mu);font-size:13px;margin-top:10px}
+#intro{position:fixed;inset:0;z-index:100;background:linear-gradient(#3D8BFF,#9CC3F5 70%,#7CC35A 70%);display:grid;place-items:center;transition:opacity .5s}
+#intro.out{opacity:0;pointer-events:none}
+#intro .g{display:grid;grid-template-columns:repeat(9,26px);gap:3px;margin-bottom:22px}
+#intro .g i{width:26px;height:26px;border-radius:4px;box-shadow:inset 0 -5px 0 #0003;opacity:0;transform:translateY(-60vh) rotate(40deg);animation:dropin .5s cubic-bezier(.3,1.4,.6,1) forwards}
+#intro h1{font-size:46px;font-weight:900;color:#fff;letter-spacing:-1px;text-shadow:0 4px 0 #17213A;opacity:0;animation:pop .5s 1.5s forwards;text-align:center}
+#intro p{color:#fff;font-weight:800;text-align:center;opacity:0;animation:pop .5s 1.8s forwards;text-shadow:0 2px 0 #17213A}
+@keyframes dropin{to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@media (max-width:720px){
+ .tools{top:auto;transform:none;left:50%;translate:-50% 0;bottom:calc(66px + env(safe-area-inset-bottom));flex-direction:row;padding:4px;gap:2px;max-width:calc(100% - 12px);overflow-x:auto}
+ .t{width:40px;height:40px}.t svg{width:21px;height:21px}.bs{line-height:40px}
+ .sep{width:1px;height:auto;margin:4px 2px}
+ .t[data-k]::after{display:none}
+ .pal{bottom:calc(8px + env(safe-area-inset-bottom));padding:5px}
+ .sw{flex-basis:26px;height:26px}.cur{flex-basis:34px;height:34px}
+ .bar .lbl{display:none}.logo span{display:none}.logo{padding:6px}
+ .hint{bottom:calc(122px + env(safe-area-inset-bottom))}
+ .b{padding:9px 11px}
+}
+@media (prefers-reduced-motion:reduce){#intro{display:none}}
+</style>
+</head>
+<body>
+<div id="intro" aria-hidden="true"><div><div class="g" id="ig"></div><h1>Küp Küp</h1><p>Hayal et, küp küp inşa et</p></div></div>
+
+<canvas id="gl" class="cam"></canvas>
+
+<div class="bar">
+  <div class="logo"><img src="icon-192.png" alt=""><span>Küp Küp</span></div>
+  <div class="cnt" id="cnt">0 küp</div>
+  <div class="sp"></div>
+  <button class="b yl" id="bImg" title="Görseli küplere çevir">🖼️ <span class="lbl">Görselden küp</span></button>
+  <button class="b" id="bPng" title="Görsel olarak al">📷 <span class="lbl">Görsel</span></button>
+  <button class="b pr" id="bVid" title="Video olarak al">🎬 <span class="lbl">Video</span></button>
+  <button class="b" id="bMenu" aria-label="Menü">☰</button>
+</div>
+
+<div class="tools" id="tools">
+  <button class="t on" data-tool="cam" data-k="1" title="Kamera: sürükle döndür (1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11.5v-7a1.5 1.5 0 0 1 3 0V12M14 6.5a1.5 1.5 0 0 1 3 0V12M17 8.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.6a6 6 0 0 1-4.9-2.6L4 14.6a1.6 1.6 0 0 1 2.6-1.8L8 14.5"/></svg></button>
+  <button class="t" data-tool="add" data-k="2" title="Küp ekle (2)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M12 9v6M9 12h6" stroke-linecap="round"/></svg></button>
+  <button class="t" data-tool="del" data-k="3" title="Küp sil (3)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M9 12h6" stroke-linecap="round"/></svg></button>
+  <button class="t" data-tool="paint" data-k="4" title="Boya (4)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.4 2.6a2 2 0 0 1 2.8 2.8L12 14.6 9.4 12z"/><path d="M9 13c-2 0-4 1.5-4 4 0 1.5-1 2.5-2 3 4 1 8 0 8-4.5z"/></svg></button>
+  <button class="t" data-tool="pick" data-k="5" title="Damlalık: renk al (5)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 7 3 3M5 16l9.5-9.5 3 3L8 19H5z"/><path d="M15.5 5.5 18 3a2.1 2.1 0 0 1 3 3l-2.5 2.5"/></svg></button>
+  <div class="sep"></div>
+  <button class="t bs" id="bBrush" title="Fırça boyutu">1×1</button>
+  <button class="t" id="bUndo" title="Geri al (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+  <button class="t" id="bRedo" title="Yinele (Ctrl+Y)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+  <button class="t" id="bFrame" title="Ortala (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><circle cx="12" cy="12" r="2.5"/></svg></button>
+</div>
+
+<div class="pal" id="pal"><label class="cur" id="curc" title="Özel renk"><input type="color" id="ccol" value="#e30a17"></label></div>
+<div class="hint" id="hint">Sürükle: döndür · Tekerlek / iki parmak: yakınlaş · Küp koymak için ➕ aracını seç</div>
+<div class="toast" id="toast"></div>
+
+<!-- Görselden küp -->
+<div class="md" id="mImg"><div class="box">
+  <h2>🖼️ Görselden küp<button class="x" data-close>×</button></h2>
+  <p class="s">Görselini yükle, kaç küpten oluşacağını seç. Her küp görseldeki rengini alır.</p>
+  <label class="drop" id="drop">📂 Görsel seç ya da buraya bırak<input type="file" id="fImg" accept="image/*" hidden></label>
+  <div class="chips" id="tpl"><span style="font-weight:800;font-size:13px;align-self:center">Hazır:</span>
+    <button class="chip" data-tpl="tr">🇹🇷 Türk bayrağı</button><button class="chip" data-tpl="heart">❤️ Kalp</button><button class="chip" data-tpl="rainbow">🌈 Gökkuşağı</button></div>
+  <div class="f"><label>Toplam küp sayısı</label>
+    <input class="in" id="iN" inputmode="numeric" value="1.000.000">
+    <div class="chips" id="nChips"><button class="chip" data-n="2500">2.500</button><button class="chip" data-n="10000">10.000</button><button class="chip" data-n="100000">100.000</button><button class="chip" data-n="500000">500.000</button><button class="chip" data-n="1000000">1.000.000</button><button class="chip" data-n="2000000">2.000.000</button></div></div>
+  <div class="prev"><canvas id="pv"></canvas></div>
+  <div class="info" id="pinfo">Bir görsel seç.</div>
+  <div class="row">
+    <div class="f"><label>Yerleşim</label><select class="in" id="iLay"><option value="pole">Direkte bayrak</option><option value="wall">Yerde duvar</option><option value="floor">Yere serili</option></select></div>
+  </div>
+  <label class="ck"><input type="checkbox" id="iWave" checked> Bayrak dalgalansın (görsel ve videoda)</label>
+  <label class="ck"><input type="checkbox" id="iWhite"> Beyaz arka planı küpe çevirme</label>
+  <p class="s" style="margin:8px 0 0">Mevcut tasarımın yerini alır; istersen geri alabilirsin.</p>
+  <div class="act"><button class="b" data-close>Vazgeç</button><button class="b gr" id="bConv" disabled>🧊 Küplere çevir</button></div>
+</div></div>
+
+<!-- Video -->
+<div class="md" id="mVid"><div class="box">
+  <h2>🎬 Video al<button class="x" data-close>×</button></h2>
+  <p class="s">Küpler sırayla uçarak yerine oturur. Sayaç girdiğin sayıya kadar akar ve orada durur.</p>
+  <div class="row">
+    <div class="f"><label>Kaç küp yerleştirildi?</label><input class="in" id="vTo" inputmode="numeric"></div>
+    <div class="f"><label>Hedef (toplam)</label><input class="in" id="vTarget" inputmode="numeric"></div>
+  </div>
+  <div class="row">
+    <div class="f"><label>Videonun başladığı sayı</label><input class="in" id="vFrom" inputmode="numeric" value="0"></div>
+    <div class="f"><label>Süre (saniye)</label><input class="in" id="vDur" inputmode="numeric" value="12"></div>
+  </div>
+  <div class="chips" id="vQuick"></div>
+  <div class="row">
+    <div class="f"><label>Boyut</label><select class="in" id="vFmt"><option value="1080x1920">Dikey 9:16 (Reels, TikTok)</option><option value="1080x1350">4:5 (gönderi)</option><option value="1080x1080">Kare 1:1</option><option value="1920x1080">Yatay 16:9</option></select></div>
+    <div class="f"><label>Dolum sırası</label><select class="in" id="vOrd"><option value="random">Rastgele saçılarak</option><option value="bottom">Aşağıdan yukarı</option><option value="top">Yukarıdan aşağı</option><option value="left">Soldan sağa</option><option value="center">Ortadan dışa</option><option value="place">Benim koyduğum sırayla</option></select></div>
+  </div>
+  <div class="row">
+    <div class="f"><label>Kamera</label><select class="in" id="vCam"><option value="orbit">Yavaşça dönsün</option><option value="zoom">Yaklaşsın</option><option value="still">Sabit</option></select></div>
+    <div class="f"><label>Henüz konmamış kısım</label><select class="in" id="vGhost"><option value="0">Görünmesin</option><option value="1">Soluk görünsün</option></select></div>
+  </div>
+  <div class="row">
+    <div class="f"><label>Arka plan</label><select class="in" id="vBg"><option value="sky">Gökyüzü ve çimen</option><option value="plain">Düz renk</option></select></div>
+    <div class="f"><label>Düz renk</label><input class="in" type="color" id="vBgc" value="#1b2340" style="height:42px;padding:3px"></div>
+  </div>
+  <label class="ck"><input type="checkbox" id="vCnt" checked> Üstte sayaç ve ilerleme çubuğu</label>
+  <div class="f"><label>Sayacın üstündeki yazı <small>(boş bırakabilirsin)</small></label><input class="in" id="vTitle" value="HEDEF" maxlength="40"></div>
+  <div class="f"><label>Müzik <small>(isteğe bağlı)</small></label><input class="in" type="file" id="vMus" accept="audio/*"></div>
+  <div class="act"><button class="b" data-close>Vazgeç</button><button class="b pr" id="bRec">⏺ Videoyu oluştur</button></div>
+</div></div>
+
+<!-- Kayıt -->
+<div class="md" id="mRec"><div class="box rec">
+  <h2 style="align-self:stretch" id="recT">Video hazırlanıyor…</h2>
+  <div id="recV"></div>
+  <div class="pg"><i id="recP"></i></div>
+  <p class="s" id="recS" style="margin:0;text-align:center">Bu sekmede kal; video gerçek zamanlı kaydediliyor.</p>
+  <div class="act" id="recA" style="align-self:stretch"></div>
+</div></div>
+
+<!-- Görsel -->
+<div class="md" id="mPng"><div class="box">
+  <h2>📷 Görsel al<button class="x" data-close>×</button></h2>
+  <div class="row">
+    <div class="f"><label>Kaç küp yerleştirildi?</label><input class="in" id="pTo" inputmode="numeric"></div>
+    <div class="f"><label>Hedef (toplam)</label><input class="in" id="pTarget" inputmode="numeric"></div>
+  </div>
+  <div class="row">
+    <div class="f"><label>Boyut</label><select class="in" id="pFmt"><option value="1080x1920">Dikey 9:16 (hikâye)</option><option value="1080x1350">4:5 (gönderi)</option><option value="1080x1080">Kare 1:1</option><option value="1920x1080">Yatay 16:9</option><option value="screen">Ekrandaki gibi</option></select></div>
+    <div class="f"><label>Arka plan</label><select class="in" id="pBg"><option value="sky">Gökyüzü ve çimen</option><option value="plain">Düz renk</option><option value="none">Şeffaf</option></select></div>
+  </div>
+  <div class="row">
+    <div class="f"><label>Henüz konmamış kısım</label><select class="in" id="pGhost"><option value="0">Görünmesin</option><option value="1">Soluk görünsün</option></select></div>
+    <div class="f"><label>Dolum sırası</label><select class="in" id="pOrd"><option value="random">Rastgele</option><option value="bottom">Aşağıdan yukarı</option><option value="top">Yukarıdan aşağı</option><option value="left">Soldan sağa</option><option value="center">Ortadan dışa</option><option value="place">Benim koyduğum sırayla</option></select></div>
+  </div>
+  <label class="ck"><input type="checkbox" id="pCnt" checked> Üstte sayaç ve ilerleme çubuğu</label>
+  <div class="f"><label>Sayacın üstündeki yazı</label><input class="in" id="pTitle" value="HEDEF" maxlength="40"></div>
+  <div class="prev" style="background:#dfe6f2"><canvas id="pPrev" style="max-height:260px;image-rendering:auto"></canvas></div>
+  <div class="act"><button class="b" data-close>Vazgeç</button><button class="b" id="bPngShare">📤 Paylaş</button><button class="b gr" id="bPngDl">⬇️ İndir</button></div>
+</div></div>
+
+<!-- Menü -->
+<div class="md" id="mMenu"><div class="box menu">
+  <h2>Küp Küp<button class="x" data-close>×</button></h2>
+  <p class="s">Her şey bu cihazda kalır; internetsiz de çalışır. Tasarımın otomatik kaydedilir.</p>
+  <button class="b" id="mNew">🧹 Yeni boş tasarım</button>
+  <button class="b" id="mSave">💾 Proje dosyasını indir (.kup)</button>
+  <label class="b" style="cursor:pointer">📂 Proje dosyası aç<input type="file" id="mOpen" accept=".kup" hidden></label>
+  <div class="hr"></div>
+  <label class="ck"><input type="checkbox" id="sPole"> Bayrak direği</label>
+  <label class="ck"><input type="checkbox" id="sWave"> Dalgalanma (görsel ve videoda)</label>
+  <label class="ck"><input type="checkbox" id="sGrid" checked> Zeminde ızgara (editörde)</label>
+  <div class="hr"></div>
+  <p class="s" style="margin:0">Kısayollar: 1-5 araçlar · Ctrl+Z geri · Ctrl+Y yinele · F ortala · Sağ tık sürükle döndür · Shift+sürükle kaydır · Alt+tık renk al</p>
+  <div class="hr"></div>
+  <div data-hg1-install></div>
+  <div data-hg1-hub></div>
+  <p class="foot">Beğendiysen projeye <a href="https://www.shopier.com/TheGELISIM/54128400" target="_blank" rel="noopener">destek ol</a> ☕</p>
+</div></div>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const fmt=n=>Math.round(n).toLocaleString('tr-TR');
+const num=s=>{const v=parseInt(String(s).replace(/[^\d]/g,''),10);return isNaN(v)?0:v};
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms||2200)}
+const MAXV=2000000;
+
+/* ========== Küp verisi ========== */
+const V={n:0,cap:0,p:null,c:null,map:new Map(),alive:0,holes:0,lo:Infinity,hi:-1,full:true,bmin:[0,0,0],bmax:[-1,-1,-1]};
+const K=(x,y,z)=>((x+4096)*8192+(y+4096))*8192+(z+4096);
+function ensure(cap){if(cap<=V.cap)return;const nc=Math.max(cap,V.cap*2,4096);const p=new Int16Array(nc*3),c=new Uint8Array(nc*4);if(V.p){p.set(V.p.subarray(0,V.n*3));c.set(V.c.subarray(0,V.n*4))}V.p=p;V.c=c;V.cap=nc;V.full=true}
+function dirty(i){V.ver=(V.ver||0)+1;if(i<V.lo)V.lo=i;if(i>V.hi)V.hi=i;need=true}
+function growB(x,y,z){if(V.bmax[0]<V.bmin[0]){V.bmin=[x,y,z];V.bmax=[x,y,z];return}const a=V.bmin,b=V.bmax;if(x<a[0])a[0]=x;if(y<a[1])a[1]=y;if(z<a[2])a[2]=z;if(x>b[0])b[0]=x;if(y>b[1])b[1]=y;if(z>b[2])b[2]=z}
+function getRGB(i){return [V.c[i*4],V.c[i*4+1],V.c[i*4+2]]}
+function rawAdd(x,y,z,r,g,b){const i=V.n++;V.p[i*3]=x;V.p[i*3+1]=y;V.p[i*3+2]=z;V.c[i*4]=r;V.c[i*4+1]=g;V.c[i*4+2]=b;V.c[i*4+3]=255;V.map.set(K(x,y,z),i);V.alive++;growB(x,y,z);return i}
+/* tek giriş noktası: rgb=null silme; geri alma kaydı tutar */
+let act=null;
+function setCell(x,y,z,rgb){
+  const k=K(x,y,z),i=V.map.get(k);let old=null;
+  if(i!==undefined)old=getRGB(i);
+  if(!old&&!rgb)return;
+  if(old&&rgb&&old[0]===rgb[0]&&old[1]===rgb[1]&&old[2]===rgb[2])return;
+  if(act)act.ops.push([x,y,z,old,rgb]);
+  if(rgb){if(i!==undefined){V.c[i*4]=rgb[0];V.c[i*4+1]=rgb[1];V.c[i*4+2]=rgb[2];dirty(i)}else{if(V.alive>=MAXV){toast('En fazla 2 milyon küp');return}ensure(V.n+1);dirty(rawAdd(x,y,z,rgb[0],rgb[1],rgb[2]))}}
+  else{V.c[i*4+3]=0;V.map.delete(k);V.alive--;V.holes++;dirty(i)}
+}
+function clearAll(){V.n=0;V.map=new Map();V.alive=0;V.holes=0;V.bmin=[0,0,0];V.bmax=[-1,-1,-1];V.full=true;need=true}
+function compact(){if(!V.holes)return;let j=0;V.map=new Map();for(let i=0;i<V.n;i++){if(!V.c[i*4+3])continue;if(i!==j){V.p.copyWithin(j*3,i*3,i*3+3);V.c.copyWithin(j*4,i*4,i*4+4)}V.map.set(K(V.p[j*3],V.p[j*3+1],V.p[j*3+2]),j);j++}V.n=j;V.holes=0;V.full=true;V.ver=(V.ver||0)+1;need=true}
+function recalcB(){V.bmin=[0,0,0];V.bmax=[-1,-1,-1];for(let i=0;i<V.n;i++)if(V.c[i*4+3])growB(V.p[i*3],V.p[i*3+1],V.p[i*3+2])}
+function snapshot(){compact();return{n:V.n,p:V.p.slice(0,V.n*3),c:V.c.slice(0,V.n*4),meta:JSON.parse(JSON.stringify(meta))}}
+function restore(s){clearAll();ensure(s.n);V.p.set(s.p);V.c.set(s.c);V.n=s.n;V.alive=s.n;for(let i=0;i<s.n;i++)V.map.set(K(s.p[i*3],s.p[i*3+1],s.p[i*3+2]),i);recalcB();Object.assign(meta,s.meta);syncMeta();buildDecor();V.full=true;need=true}
+
+/* ========== Geri al ========== */
+const U=[],R=[];
+function begin(){act={ops:[]}}
+function end(){if(act&&(act.ops.length||act.snap)){U.push(act);if(U.length>60)U.shift();R.length=0;changed()}act=null}
+function applyOps(ops,rev){const a=act;act=null;if(rev)for(let i=ops.length-1;i>=0;i--){const o=ops[i];setCell(o[0],o[1],o[2],o[3])}else for(const o of ops)setCell(o[0],o[1],o[2],o[4]);act=a}
+function undo(){const a=U.pop();if(!a)return;if(a.snap){a.after=snapshot();restore(a.snap)}else applyOps(a.ops,true);R.push(a);changed()}
+function redo(){const a=R.pop();if(!a)return;if(a.snap){restore(a.after)}else applyOps(a.ops,false);U.push(a);changed()}
+function snapAction(fn){const s=snapshot();fn();U.push({snap:s,ops:[]});if(U.length>60)U.shift();let k=0;for(let i=U.length-1;i>=0;i--)if(U[i].snap&&++k>3)U[i]={ops:[]};R.length=0;changed()}
+
+/* ========== Proje ayarları ========== */
+const meta={target:0,pole:null,wave:false,grid:true,lastEnd:0,cam:null,seed:12345};
+function syncMeta(){$('#sPole').checked=!!(meta.pole&&meta.pole.on);$('#sWave').checked=!!meta.wave;$('#sGrid').checked=meta.grid!==false}
+function tgt(){return meta.target>0?meta.target:V.alive}
+function changed(){updCnt();need=true;saveSoon()}
+function updCnt(){const t=tgt();$('#cnt').innerHTML=fmt(V.alive)+' küp'+(meta.target&&meta.target!==V.alive?' <small>· hedef '+fmt(meta.target)+'</small>':'')}
+
+/* ========== WebGL ========== */
+const cv=$('#gl');
+const gl=cv.getContext('webgl2',{antialias:true,alpha:true,premultipliedAlpha:false,preserveDrawingBuffer:true});
+if(!gl){document.body.innerHTML='<p style="padding:30px;font-weight:800">Bu tarayıcı WebGL2 desteklemiyor. Chrome, Edge, Firefox ya da güncel Safari ile aç.</p>'}
+function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o}
+function prog(vs,fs){const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);const u={};const n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name]=gl.getUniformLocation(p,a.name)}return{p,u}}
+const P=prog(`#version 300 es
+layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec3 iP;layout(location=3) in vec4 iC;layout(location=4) in vec3 iS;
+uniform mat4 uVP;uniform float uMode,uAnim,uCur,uFrom,uFly,uGhost,uT,uDist;uniform vec4 uWave;uniform vec3 uDir;
+out vec3 vN,vL,vW;out vec4 vC;
+float h(float n){return fract(sin(n*12.9898+78.233)*43758.5453);}
+void main(){
+ vec4 c=iC;vec3 p=iP;float s=1.;
+ if(uMode<.5){
+  if(c.a<.5){gl_Position=vec4(2.,2.,2.,1.);return;}
+  if(uAnim>.5){float id=float(gl_InstanceID);
+   if(id>=uCur){if(uGhost<.5){gl_Position=vec4(2.,2.,2.,1.);return;}c.rgb=mix(c.rgb,vec3(.93,.95,1.),.78);}
+   else if(id>=uFrom){float q=(uCur-id)/uFly;if(q<1.){float k=1.-q;k=k*k*(3.-2.*k);
+     vec3 d=normalize(uDir+vec3(h(id)-.5,h(id+7.1)-.5,h(id+3.3)-.5)*1.3);p+=d*uDist*(.5+h(id+1.7))*k;s=mix(1.,.35,k);}}
+  }
+  if(uWave.w>.5){float f=(p.x-uWave.y)/uWave.z;p.z+=uWave.x*sin(f*7.5-uT*3.)*f;p.y+=uWave.x*.25*sin(f*5.-uT*2.2)*f;}
+ }
+ vec3 w=p+aP*iS*s;vL=aP;vN=aN;vC=c;vW=w;gl_Position=uVP*vec4(w,1.);
+}`,`#version 300 es
+precision highp float;in vec3 vN,vL,vW;in vec4 vC;uniform float uMode,uGrid,uAlpha,uFogD;uniform vec3 uFogC,uCam,uSun;out vec4 o;
+void main(){
+ vec3 n=normalize(vN);float d=max(dot(n,uSun),0.);vec3 c=vC.rgb*(.58+.5*d+.06*n.y);
+ if(uMode<.5){vec3 q=abs(vL)*2.*(1.-abs(n));float m=max(q.x,max(q.y,q.z));c*=mix(1.,.8,smoothstep(.8,.97,m));}
+ if(uMode>1.5&&uGrid>.5){vec2 f=fract(vW.xz+.5);vec2 g=min(f,1.-f)/max(fwidth(vW.xz),vec2(1e-4));float l=1.-clamp(min(g.x,g.y),0.,1.);float fd=clamp(1.-length(vW-uCam)*uFogD*2.5,0.,1.);c*=1.-.22*l*fd;}
+ float fg=1.-exp(-length(vW-uCam)*uFogD);c=mix(c,uFogC,clamp(fg*.55,0.,1.));
+ o=vec4(c,uAlpha);
+}`);
+const SKY=prog(`#version 300 es
+const vec2 v[3]=vec2[3](vec2(-1,-1),vec2(3,-1),vec2(-1,3));out vec2 uv;void main(){uv=v[gl_VertexID];gl_Position=vec4(uv,0.,1.);}`,`#version 300 es
+precision highp float;in vec2 uv;uniform vec3 uTop,uBot;out vec4 o;void main(){float t=clamp(uv.y*.5+.5,0.,1.);o=vec4(mix(uBot,uTop,pow(t,.8)),1.);}`);
+/* küp geometrisi */
+const cube=(()=>{const F=[[0,0,1],[0,0,-1],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0]],a=[];for(const n of F){const ax=n[0]?0:n[1]?1:2,u=(ax+1)%3,w=(ax+2)%3;const q=[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]];const sgn=n[ax];for(const [s,t] of q){const p=[0,0,0];p[ax]=.5*sgn;p[u]=.5*s;p[w]=.5*t*sgn;a.push(...p,...n)}}return new Float32Array(a)})();
+// yön düzeltmesi: ön yüzler saat yönü tersine olmayabilir; cull kapalı kullanıyoruz.
+const cubeBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,cubeBuf);gl.bufferData(gl.ARRAY_BUFFER,cube,gl.STATIC_DRAW);
+function mkVao(posType){const vao=gl.createVertexArray();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,cubeBuf);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,24,12);
+ const pb=gl.createBuffer(),cb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,pb);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,3,posType,false,0,0);gl.vertexAttribDivisor(2,1);
+ gl.bindBuffer(gl.ARRAY_BUFFER,cb);gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,4,gl.UNSIGNED_BYTE,true,0,0);gl.vertexAttribDivisor(3,1);
+ let sb=null;if(posType===gl.FLOAT){sb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,sb);gl.enableVertexAttribArray(4);gl.vertexAttribPointer(4,3,gl.FLOAT,false,0,0);gl.vertexAttribDivisor(4,1)}
+ gl.bindVertexArray(null);return{vao,pb,cb,sb,n:0}}
+const VX=mkVao(gl.SHORT),VID=mkVao(gl.SHORT),DEC=mkVao(gl.FLOAT),HOV=mkVao(gl.FLOAT);
+function upVox(){if(V.full){gl.bindBuffer(gl.ARRAY_BUFFER,VX.pb);gl.bufferData(gl.ARRAY_BUFFER,V.p,gl.DYNAMIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,VX.cb);gl.bufferData(gl.ARRAY_BUFFER,V.c,gl.DYNAMIC_DRAW);V.full=false}
+ else if(V.hi>=V.lo){gl.bindBuffer(gl.ARRAY_BUFFER,VX.pb);gl.bufferSubData(gl.ARRAY_BUFFER,V.lo*6,V.p,V.lo*3,(V.hi-V.lo+1)*3);gl.bindBuffer(gl.ARRAY_BUFFER,VX.cb);gl.bufferSubData(gl.ARRAY_BUFFER,V.lo*4,V.c,V.lo*4,(V.hi-V.lo+1)*4)}
+ V.lo=Infinity;V.hi=-1}
+function setDec(o,list){const n=list.length,p=new Float32Array(n*3),c=new Uint8Array(n*4),s=new Float32Array(n*3);list.forEach((d,i)=>{p.set(d.p,i*3);s.set(d.s,i*3);c.set([d.c[0],d.c[1],d.c[2],255],i*4)});
+ gl.bindBuffer(gl.ARRAY_BUFFER,o.pb);gl.bufferData(gl.ARRAY_BUFFER,p,gl.DYNAMIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,o.cb);gl.bufferData(gl.ARRAY_BUFFER,c,gl.DYNAMIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,o.sb);gl.bufferData(gl.ARRAY_BUFFER,s,gl.DYNAMIC_DRAW);o.n=n}
+const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const toHex=c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');
+
+/* ========== Sahne süsleri: zemin, direk, bulut, ağaç ========== */
+let decSky=[],decPole=[],ground=null,sceneR=20,decVer=0;
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function bounds(){const a=V.bmin.slice(),b=V.bmax.slice();if(b[0]<a[0]){a.splice(0,3,-5,0,-5);b.splice(0,3,5,5,5)}const pl=meta.pole;if(pl&&pl.on){a[0]=Math.min(a[0],pl.x-pl.w);b[1]=Math.max(b[1],pl.h);a[1]=Math.min(a[1],0)}return{a,b}}
+function buildDecor(){
+ const {a,b}=bounds();const cx=(a[0]+b[0])/2,cz=(a[2]+b[2])/2;const R=Math.max(8,Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])/2);sceneR=R;
+ decPole=[];const pl=meta.pole;
+ if(pl&&pl.on){const w=pl.w;decPole.push({p:[pl.x,pl.h/2-.5,0],s:[w,pl.h,w],c:[222,226,233]});decPole.push({p:[pl.x,pl.h-.5+w*.6,0],s:[w*1.7,w*1.7,w*1.7],c:[245,196,48]});
+  decPole.push({p:[pl.x,w*.45-.5,0],s:[w*7,w*.9,w*7],c:[168,173,182]});decPole.push({p:[pl.x,w*1.3-.5,0],s:[w*4.6,w*.9,w*4.6],c:[190,195,203]});decPole.push({p:[pl.x,w*2.1-.5,0],s:[w*2.6,w*.8,w*2.6],c:[205,209,216]})}
+ const r=rng(meta.seed||1);decSky=[];
+ for(let i=0;i<16;i++){const ang=r()*6.283,d=R*(1.6+r()*2.2),y=R*(.5+r()*1.4)+b[1]*.3,x=cx+Math.cos(ang)*d,z=cz+Math.sin(ang)*d-R*.8,W=R*(.18+r()*.25);
+  for(let k=0;k<3;k++)decSky.push({p:[x+(k-1)*W*.55,y+(k===1?W*.08:0),z+(r()-.5)*W*.3],s:[W*(k===1?1:.7),W*(.1+(k===1?.06:0)),W*.55],c:[246,244,243]})}
+ const ts=Math.max(2,R*.06);
+ for(let i=0;i<22;i++){const ang=r()*6.283,d=R*(.9+r()*1.8),x=cx+Math.cos(ang)*d,z=cz+Math.sin(ang)*d,hh=ts*(1.2+r()*.8),g=[[74,160,52],[92,178,60],[60,140,48]][i%3];
+  decSky.push({p:[x,hh/2-.5,z],s:[ts*.35,hh,ts*.35],c:[121,84,52]});decSky.push({p:[x,hh+ts*.3-.5,z],s:[ts*1.4,ts*1.1,ts*1.4],c:g});decSky.push({p:[x,hh+ts*1.1-.5,z],s:[ts*.8,ts*.7,ts*.8],c:g})}
+ ground={p:[cx,-.5-R*.05,cz],s:[R*60,R*.1,R*60],c:[98,186,64]};
+ decVer++;need=true}
+
+/* ========== Kamera ========== */
+const cam={yaw:.45,pitch:.18,dist:40,t:[0,5,0],fov:45*Math.PI/180};
+function eye(c){return[c.t[0]+c.dist*Math.cos(c.pitch)*Math.sin(c.yaw),c.t[1]+c.dist*Math.sin(c.pitch),c.t[2]+c.dist*Math.cos(c.pitch)*Math.cos(c.yaw)]}
+function persp(f,a,n,fr){const t=1/Math.tan(f/2);return[t/a,0,0,0,0,t,0,0,0,0,(fr+n)/(n-fr),-1,0,0,2*fr*n/(n-fr),0]}
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nrm=a=>{const l=Math.hypot(...a)||1;return[a[0]/l,a[1]/l,a[2]/l]},dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+function basis(c){const e=eye(c),f=nrm(sub(c.t,e)),r=nrm(crs(f,[0,1,0])),u=crs(r,f);return{e,f,r,u}}
+function look(e,f,r,u){return[r[0],u[0],-f[0],0,r[1],u[1],-f[1],0,r[2],u[2],-f[2],0,-dot(r,e),-dot(u,e),dot(f,e),1]}
+function mul(a,b){const o=new Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s}return o}
+function fit(c,aspect){const {a,b}=bounds();c.t=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];const R=Math.max(3,Math.hypot(b[0]-a[0]+1,b[1]-a[1]+1,b[2]-a[2]+1)/2);const fh=2*Math.atan(Math.tan(c.fov/2)*Math.min(1,aspect));c.dist=R/Math.sin(fh/2)*.82}
+function frame(){fit(cam,cv.clientWidth/cv.clientHeight);need=true}
+
+/* ========== Çizim ========== */
+let need=true;
+function render(o){ // o: {w,h,c(kamera),bg,bgc,anim:{cur,from,fly,ghost,vao,n},t,editor}
+ const W=o.w,H=o.h;gl.viewport(0,0,W,H);const c=o.c,B=basis(c);const near=Math.max(.05,c.dist*.01),far=c.dist*3+sceneR*12;
+ const VP=mul(persp(c.fov,W/H,near,far),look(B.e,B.f,B.r,B.u));
+ const top=[.24,.52,.86],bot=[.80,.84,.93];
+ gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);
+ if(o.bg==='none'){gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)}
+ else if(o.bg==='plain'){const k=hex(o.bgc).map(v=>v/255);gl.clearColor(k[0],k[1],k[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)}
+ else{gl.clear(gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.useProgram(SKY.p);gl.uniform3fv(SKY.u.uTop,top);gl.uniform3fv(SKY.u.uBot,bot);gl.bindVertexArray(null);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST)}
+ const u=P.u;gl.useProgram(P.p);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform3fv(u.uCam,B.e);gl.uniform3fv(u.uSun,nrm([.45,.8,.55]));
+ gl.uniform3fv(u.uFogC,o.bg==='sky'?bot:o.bg==='plain'?hex(o.bgc).map(v=>v/255):[1,1,1]);gl.uniform1f(u.uFogD,o.bg==='none'?0:.12/(sceneR*5+c.dist));gl.uniform1f(u.uAlpha,1);gl.uniform1f(u.uT,o.t||0);gl.uniform1f(u.uGrid,o.editor&&meta.grid!==false?1:0);
+ gl.uniform4f(u.uWave,0,0,1,0);gl.uniform1f(u.uAnim,0);
+ const dec=[];if(o.bg==='sky'||o.editor){dec.push(ground)}if(o.bg==='sky')dec.push(...decSky);dec.push(...decPole);
+ 
+ if(dec.length){const dk=decVer+'|'+dec.length;if(DEC._k!==dk){setDec(DEC,dec);DEC._k=dk}
+  gl.bindVertexArray(DEC.vao);gl.uniform1f(u.uMode,1);
+  if(dec[0]===ground){gl.uniform1f(u.uMode,2);gl.drawArraysInstanced(gl.TRIANGLES,0,36,1);}
+  gl.uniform1f(u.uMode,1);const st=dec[0]===ground?1:0;if(dec.length>st)drawRange(DEC,st,dec.length-st)}
+ // küpler
+ gl.uniform1f(u.uMode,0);gl.vertexAttrib3f(4,1,1,1);
+ if(o.wave&&meta.wave){const {a,b}=bounds();const w=Math.max(1,V.bmax[0]-V.bmin[0]+1);gl.uniform4f(u.uWave,Math.max(.4,w*.035),V.bmin[0]-.5,w,1)}
+ if(o.anim){const A=o.anim;gl.uniform1f(u.uAnim,1);gl.uniform1f(u.uCur,A.cur);gl.uniform1f(u.uFrom,A.from);gl.uniform1f(u.uFly,Math.max(1,A.fly));gl.uniform1f(u.uGhost,A.ghost?1:0);gl.uniform1f(u.uDist,sceneR*.9);
+  gl.uniform3fv(u.uDir,nrm([B.r[0]*.8+B.u[0]*.4-B.f[0]*.6,B.r[1]*.8+B.u[1]*.4-B.f[1]*.6+.3,B.r[2]*.8+B.u[2]*.4-B.f[2]*.6]));
+  gl.bindVertexArray(A.vao.vao);gl.drawArraysInstanced(gl.TRIANGLES,0,36,A.vao.n)}
+ else if(V.n){upVox();gl.bindVertexArray(VX.vao);gl.drawArraysInstanced(gl.TRIANGLES,0,36,V.n)}
+ // imleç küpü
+ if(o.editor&&hov){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.uniform4f(u.uWave,0,0,1,0);gl.uniform1f(u.uAnim,0);gl.uniform1f(u.uMode,1);gl.uniform1f(u.uAlpha,.5);gl.uniform1f(u.uFogD,0);
+  setDec(HOV,hov);gl.bindVertexArray(HOV.vao);gl.drawArraysInstanced(gl.TRIANGLES,0,36,HOV.n);gl.depthMask(true);gl.disable(gl.BLEND)}
+ gl.bindVertexArray(null);
+}
+function drawRange(o,start,count){gl.bindBuffer(gl.ARRAY_BUFFER,o.pb);gl.vertexAttribPointer(2,3,gl.FLOAT,false,0,start*12);gl.bindBuffer(gl.ARRAY_BUFFER,o.cb);gl.vertexAttribPointer(3,4,gl.UNSIGNED_BYTE,true,0,start*4);gl.bindBuffer(gl.ARRAY_BUFFER,o.sb);gl.vertexAttribPointer(4,3,gl.FLOAT,false,0,start*12);
+ gl.drawArraysInstanced(gl.TRIANGLES,0,36,count);gl.bindBuffer(gl.ARRAY_BUFFER,o.pb);gl.vertexAttribPointer(2,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,o.cb);gl.vertexAttribPointer(3,4,gl.UNSIGNED_BYTE,true,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,o.sb);gl.vertexAttribPointer(4,3,gl.FLOAT,false,0,0)}
+let busy=false;
+function resize(){const d=Math.min(2,devicePixelRatio||1),w=Math.round(cv.clientWidth*d),h=Math.round(cv.clientHeight*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;need=true}}
+function loop(){if(!busy){resize();if(need){need=false;render({w:cv.width,h:cv.height,c:cam,bg:'sky',editor:true})}}requestAnimationFrame(loop)}
+
+/* ========== Işın / seçim ========== */
+function rayAt(mx,my){const r=cv.getBoundingClientRect(),x=((mx-r.left)/r.width)*2-1,y=1-((my-r.top)/r.height)*2,B=basis(cam),th=Math.tan(cam.fov/2),as=r.width/r.height;
+ return{o:B.e,d:nrm([B.f[0]+B.r[0]*x*th*as+B.u[0]*y*th,B.f[1]+B.r[1]*x*th*as+B.u[1]*y*th,B.f[2]+B.r[2]*x*th*as+B.u[2]*y*th])}}
+function pick(o,d){
+ let tg=d[1]<-1e-9?(-.5-o[1])/d[1]:Infinity;if(tg<0)tg=Infinity;
+ if(V.alive>0){const a=V.bmin,b=V.bmax;let t0=0,t1=Infinity,ea=-1;
+  for(let k=0;k<3;k++){if(Math.abs(d[k])<1e-12){if(o[k]<a[k]-.5||o[k]>b[k]+.5){t0=Infinity;break}continue}let ta=(a[k]-.5-o[k])/d[k],tb=(b[k]+.5-o[k])/d[k];if(ta>tb){const s=ta;ta=tb;tb=s}if(ta>t0){t0=ta;ea=k}if(tb<t1)t1=tb}
+  if(t0<=t1&&t0<tg){let t=t0+1e-5;const c=[0,1,2].map(k=>Math.round(o[k]+d[k]*t)),st=d.map(v=>v>0?1:-1),td=d.map(v=>Math.abs(1/v)),tm=[0,1,2].map(k=>d[k]===0?Infinity:((c[k]+.5*st[k])-o[k])/d[k]);let ax=ea,guard=0;const lim=Math.min(tg,t1)+1e-5;
+   while(t<=lim&&guard++<20000){const i=V.map.get(K(c[0],c[1],c[2]));if(i!==undefined){const n=[0,0,0];if(ax>=0)n[ax]=-st[ax];else{let m=0;for(let k=1;k<3;k++)if(Math.abs(d[k])>Math.abs(d[m]))m=k;n[m]=-st[m]}return{cell:c.slice(),n,idx:i}}
+    let m=0;if(tm[1]<tm[m])m=1;if(tm[2]<tm[m])m=2;t=tm[m];c[m]+=st[m];tm[m]+=td[m];ax=m}}}
+ if(tg<Infinity){const p=[o[0]+d[0]*tg,o[2]+d[2]*tg];return{ground:true,cell:[Math.round(p[0]),-1,Math.round(p[1])],n:[0,1,0]}}
+ return null}
+function planeHit(o,d,ax,v){if(Math.abs(d[ax])<1e-9)return null;const t=(v-o[ax])/d[ax];if(t<0)return null;return[0,1,2].map(k=>k===ax?v:Math.round(o[k]+d[k]*t))}
+
+/* ========== Araçlar ========== */
+let tool='cam',color=[227,10,23],brush=1,hov=null;
+const PAL=['#E30A17','#FF6B35','#FFB020','#FFE14D','#9BE22D','#3CB043','#167D3E','#2EC4B6','#38B6FF','#1E6FE8','#2B2D9E','#7B2FF7','#C04BFF','#FF5DA2','#FFFFFF','#C9CED6','#8A919C','#3A3F47','#111111','#8B5A2B','#D2A679','#F5D6B4'];
+const pal=$('#pal');PAL.forEach(h=>{const b=document.createElement('button');b.className='sw';b.style.background=h;b.dataset.c=h;b.title=h;pal.insertBefore(b,$('#curc'));b.onclick=()=>setColor(hex(h))});
+function setColor(c){color=c;const h=toHex(c);$('#ccol').value=h;$('#curc').style.background=h;$$('.sw').forEach(s=>s.classList.toggle('on',s.dataset.c.toLowerCase()===h));if(tool==='cam'||tool==='del'||tool==='pick')setTool('add')}
+$('#ccol').oninput=e=>{color=hex(e.target.value);$('#curc').style.background=e.target.value;$$('.sw').forEach(s=>s.classList.remove('on'))};
+function setTool(t){tool=t;$$('.t[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));cv.classList.toggle('cam',t==='cam');hov=null;need=true}
+$$('.t[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+const BR=[1,2,3,5,9];$('#bBrush').onclick=()=>{brush=BR[(BR.indexOf(brush)+1)%BR.length];$('#bBrush').textContent=brush+'×'+brush};
+$('#bUndo').onclick=undo;$('#bRedo').onclick=redo;$('#bFrame').onclick=frame;
+function brushCells(c,ax){const out=[],h=Math.floor((brush-1)/2);const u=(ax+1)%3,w=(ax+2)%3;for(let i=-h;i<brush-h;i++)for(let j=-h;j<brush-h;j++){const p=c.slice();p[u]+=i;p[w]+=j;out.push(p)}return out}
+let stroke=null;
+function axOf(n){return n[0]?0:n[1]?1:2}
+function hoverAt(mx,my){if(tool==='cam'){if(hov){hov=null;need=true}return}const r=rayAt(mx,my),h=pick(r.o,r.d);hov=null;
+ if(h){if(tool==='add'){const t=[h.cell[0]+h.n[0],h.cell[1]+h.n[1],h.cell[2]+h.n[2]];hov=brushCells(t,axOf(h.n)).map(p=>({p:p,s:[1.02,1.02,1.02],c:color}))}
+  else if(!h.ground)hov=brushCells(h.cell,axOf(h.n)).map(p=>({p:p,s:[1.08,1.08,1.08],c:tool==='del'?[255,60,60]:tool==='paint'?color:[255,255,255]}))}need=true}
+function strokeAt(mx,my,first){const r=rayAt(mx,my);
+ if(tool==='add'){let t,ax;if(first){const h=pick(r.o,r.d);if(!h)return;t=[h.cell[0]+h.n[0],h.cell[1]+h.n[1],h.cell[2]+h.n[2]];ax=axOf(h.n);stroke.ax=ax;stroke.v=t[ax]}else{t=planeHit(r.o,r.d,stroke.ax,stroke.v);if(!t)return;ax=stroke.ax}
+  if(t[1]<0)return;for(const p of brushCells(t,ax))if(p[1]>=0)setCell(p[0],p[1],p[2],color)}
+ else{const h=pick(r.o,r.d);if(!h||h.ground)return;
+  if(tool==='pick'){setColor(getRGB(h.idx));toast('Renk alındı');return}
+  for(const p of brushCells(h.cell,axOf(h.n)))setCell(p[0],p[1],p[2],tool==='del'?null:color)}
+ updCnt()}
+/* işaretçi */
+const ptr=new Map();let drag=null;
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});hideHint();
+ if(ptr.size===2){if(stroke){end();stroke=null}const [a,b]=[...ptr.values()];drag={type:'pinch',d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2};return}
+ if(ptr.size>2)return;
+ if(e.altKey&&tool!=='cam'){const r=rayAt(e.clientX,e.clientY),h=pick(r.o,r.d);if(h&&!h.ground)setColor(getRGB(h.idx));return}
+ if(tool==='cam'||e.button===2||e.button===1){drag={type:(e.button===1||e.shiftKey)?'pan':'orbit',x:e.clientX,y:e.clientY};cv.classList.add('cam');return}
+ if(e.button===0){drag={type:'tool'};stroke={};begin();strokeAt(e.clientX,e.clientY,true);if(tool==='pick'){end();stroke=null;drag=null}}});
+cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);
+ if(!drag){hoverAt(e.clientX,e.clientY);return}
+ if(drag.type==='pinch'&&p){p.x=e.clientX;p.y=e.clientY;const [a,b]=[...ptr.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;cam.dist=clamp(cam.dist*drag.d/Math.max(d,1),1,sceneR*20);pan(mx-drag.mx,my-drag.my);drag.d=d;drag.mx=mx;drag.my=my;need=true;return}
+ if(drag.type==='orbit'){cam.yaw-=(e.clientX-drag.x)*.008;cam.pitch=clamp(cam.pitch+(e.clientY-drag.y)*.008,-.5,1.5);drag.x=e.clientX;drag.y=e.clientY;need=true}
+ else if(drag.type==='pan'){pan(e.clientX-drag.x,e.clientY-drag.y);drag.x=e.clientX;drag.y=e.clientY}
+ else if(drag.type==='tool'&&stroke){strokeAt(e.clientX,e.clientY,false);hoverAt(e.clientX,e.clientY)}
+ if(p){p.x=e.clientX;p.y=e.clientY}});
+function pan(dx,dy){const B=basis(cam),k=cam.dist*2*Math.tan(cam.fov/2)/cv.clientHeight;for(let i=0;i<3;i++)cam.t[i]+=(-B.r[i]*dx+B.u[i]*dy)*k;need=true}
+function up(e){ptr.delete(e.pointerId);if(stroke){end();stroke=null}if(ptr.size===0){drag=null;cv.classList.toggle('cam',tool==='cam')}else if(drag&&drag.type==='pinch'){const q=[...ptr.values()][0];drag={type:tool==='cam'?'orbit':'none',x:q.x,y:q.y}}}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('pointerleave',()=>{if(!drag&&hov){hov=null;need=true}});
+cv.addEventListener('wheel',e=>{e.preventDefault();cam.dist=clamp(cam.dist*Math.exp(e.deltaY*.0012),1,sceneR*20);need=true},{passive:false});
+addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea')||$('.md.on'))return;const k=e.key.toLowerCase();
+ if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();return}if((e.ctrlKey||e.metaKey)&&k==='y'){e.preventDefault();redo();return}
+ const m={'1':'cam','2':'add','3':'del','4':'paint','5':'pick'};if(m[k])setTool(m[k]);if(k==='f')frame()});
+let hintT=setTimeout(hideHint,9000);function hideHint(){$('#hint').style.opacity=0}
+
+/* ========== Kaydetme (IndexedDB) ========== */
+let db=null;const dbP=new Promise(r=>{try{const q=indexedDB.open('kupkup',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>{db=q.result;r(db)};q.onerror=()=>r(null)}catch(e){r(null)}});
+let saveT=0;function saveSoon(){clearTimeout(saveT);saveT=setTimeout(save,900)}
+async function save(){await dbP;if(!db)return;meta.cam={yaw:cam.yaw,pitch:cam.pitch,dist:cam.dist,t:cam.t};const s=snapshot();try{db.transaction('p','readwrite').objectStore('p').put(s,'cur')}catch(e){}}
+async function load(){await dbP;if(!db)return null;return new Promise(r=>{try{const q=db.transaction('p').objectStore('p').get('cur');q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})}
+addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+
+/* .kup dosyası: "KUP1" + json uzunluğu + json + pozisyonlar + renkler */
+$('#mSave').onclick=()=>{const s=snapshot();const j=new TextEncoder().encode(JSON.stringify({n:s.n,meta:s.meta}));const pad=(8+j.length)%2;
+ const blob=new Blob([new Uint8Array([75,85,80,49]),new Uint32Array([j.length]),j,new Uint8Array(pad),s.p.buffer,s.c.buffer],{type:'application/octet-stream'});dl(blob,'kup-kup-'+Date.now()+'.kup')};
+$('#mOpen').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const buf=await f.arrayBuffer(),u8=new Uint8Array(buf);if(String.fromCharCode(...u8.slice(0,4))!=='KUP1')throw 0;const jl=new DataView(buf).getUint32(4,true);const h=JSON.parse(new TextDecoder().decode(u8.slice(8,8+jl)));let off=8+jl+((8+jl)%2);
+ const p=new Int16Array(buf.slice(off,off+h.n*6));off+=h.n*6;const c=new Uint8Array(buf.slice(off,off+h.n*4));snapAction(()=>{restore({n:h.n,p,c,meta:h.meta})});frame();closeM();toast('Proje açıldı')}catch(err){toast('Bu dosya açılamadı')}};
+$('#mNew').onclick=()=>{snapAction(()=>{clearAll();meta.target=0;meta.pole=null;meta.wave=false;meta.lastEnd=0;syncMeta();buildDecor()});cam.t=[0,3,0];cam.dist=30;closeM();setTool('add');toast('Boş tasarım, ➕ ile küp koy')};
+$('#sPole').onchange=e=>{if(e.target.checked){if(!meta.pole){const w=Math.max(1,Math.round((V.bmax[1]-V.bmin[1]+1)/12));meta.pole={on:true,x:V.bmin[0]-.5-w/2,w,h:Math.round((V.bmax[1]+1)*1.15)+w}}meta.pole.on=true}else if(meta.pole)meta.pole.on=false;buildDecor();saveSoon()};
+$('#sWave').onchange=e=>{meta.wave=e.target.checked;saveSoon()};$('#sGrid').onchange=e=>{meta.grid=e.target.checked;need=true;saveSoon()};
+
+/* ========== Modallar ========== */
+function openM(id){$$('.md').forEach(m=>m.classList.remove('on'));$(id).classList.add('on')}
+function closeM(){$$('.md').forEach(m=>{if(m.id!=='mRec')m.classList.remove('on')})}
+$$('[data-close]').forEach(b=>b.onclick=closeM);$$('.md').forEach(m=>m.addEventListener('pointerdown',e=>{if(e.target===m&&m.id!=='mRec')closeM()}));
+$('#bMenu').onclick=()=>{syncMeta();openM('#mMenu')};
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+function numInput(el){el.addEventListener('input',()=>{const v=num(el.value);const pos=el.value.length-el.selectionStart;el.value=v?fmt(v):'';try{el.setSelectionRange(el.value.length-pos,el.value.length-pos)}catch(e){}})}
+['#iN','#vTo','#vTarget','#vFrom','#pTo','#pTarget'].forEach(s=>numInput($(s)));
+
+/* ========== Görselden küp ========== */
+let srcImg=null;
+function tplCanvas(k){const c=document.createElement('canvas');const x=c.getContext('2d');
+ if(k==='tr'){const G=600;c.width=900;c.height=G;x.fillStyle='#E30A17';x.fillRect(0,0,900,G);x.fillStyle='#fff';x.beginPath();x.arc(.375*G,G/2,.25*G,0,7);x.fill();x.fillStyle='#E30A17';x.beginPath();x.arc(.4375*G,G/2,.2*G,0,7);x.fill();
+  x.fillStyle='#fff';x.beginPath();const sx=.8208*G,sy=G/2,R=.125*G,r=R*.382;for(let i=0;i<10;i++){const a=Math.PI+i*Math.PI/5,rr=i%2?r:R;x.lineTo(sx+Math.cos(a)*rr,sy+Math.sin(a)*rr)}x.closePath();x.fill()}
+ else if(k==='heart'){c.width=c.height=600;x.fillStyle='#E8323C';x.beginPath();for(let t=0;t<6.3;t+=.02){const X=16*Math.sin(t)**3,Y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);x.lineTo(300+X*17,280-Y*17)}x.fill();x.fillStyle='#ffffff66';x.beginPath();x.ellipse(200,190,45,28,-.6,0,7);x.fill()}
+ else{c.width=900;c.height=470;const cols=['#E8323C','#FF8A2B','#FFD23F','#4FB534','#38B6FF','#2B2D9E','#7B2FF7'];cols.forEach((h,i)=>{x.strokeStyle=h;x.lineWidth=46;x.beginPath();x.arc(450,470,420-i*46,Math.PI,0);x.stroke()})}
+ return c}
+function gridFor(N,w,h){const a=w/h;let cols=Math.max(1,Math.round(Math.sqrt(N*a))),rows=Math.max(1,Math.round(N/cols));while(cols*rows>MAXV){cols--;rows=Math.round(N/cols)}return{cols,rows}}
+function updPrev(){const pv=$('#pv'),N=clamp(num($('#iN').value),1,MAXV);if(!srcImg){$('#bConv').disabled=true;return}
+ const w=srcImg.naturalWidth||srcImg.width,h=srcImg.naturalHeight||srcImg.height,g=gridFor(N,w,h);
+ const pw=Math.min(g.cols,600),ph=Math.max(1,Math.round(pw*g.rows/g.cols));pv.width=pw;pv.height=ph;const x=pv.getContext('2d');x.imageSmoothingEnabled=true;x.clearRect(0,0,pw,ph);x.drawImage(srcImg,0,0,pw,ph);
+ pv.style.width=Math.min(560,Math.max(pw,240))+'px';
+ $('#pinfo').innerHTML='Izgara: <b>'+fmt(g.cols)+' × '+fmt(g.rows)+'</b> = <b>'+fmt(g.cols*g.rows)+'</b> küp · sayaç hedefi <b>'+fmt(N)+'</b>'+(N>600000?'<br><small>Çok büyük tasarımlar zayıf telefonlarda yavaş olabilir.</small>':'');
+ $$('#nChips .chip').forEach(c=>c.classList.toggle('on',+c.dataset.n===N));$('#bConv').disabled=false}
+$('#iN').addEventListener('input',updPrev);$$('#nChips .chip').forEach(c=>c.onclick=()=>{$('#iN').value=fmt(+c.dataset.n);updPrev()});
+$$('#tpl .chip').forEach(c=>c.onclick=()=>{srcImg=tplCanvas(c.dataset.tpl);$$('#tpl .chip').forEach(x=>x.classList.toggle('on',x===c));$('#iLay').value=c.dataset.tpl==='tr'?'pole':'wall';updPrev()});
+function loadFile(f){if(!f||!f.type.startsWith('image/'))return;const im=new Image();im.onload=()=>{srcImg=im;$$('#tpl .chip').forEach(x=>x.classList.remove('on'));updPrev()};im.src=URL.createObjectURL(f)}
+$('#fImg').onchange=e=>loadFile(e.target.files[0]);
+const drop=$('#drop');['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('ov')}));['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('ov')}));drop.addEventListener('drop',e=>loadFile(e.dataTransfer.files[0]));
+$('#bImg').onclick=()=>{openM('#mImg');updPrev()};
+function convert(img,N,lay,white,wave){
+ const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,g=gridFor(N,w,h);
+ const c=document.createElement('canvas');c.width=g.cols;c.height=g.rows;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(img,0,0,g.cols,g.rows);const d=x.getImageData(0,0,g.cols,g.rows).data;
+ clearAll();ensure(g.cols*g.rows);meta.target=N;meta.lastEnd=0;meta.wave=!!wave&&lay!=='floor';meta.seed=(Math.random()*1e9)|0;
+ let y0=g.rows-1;meta.pole=null;
+ if(lay==='pole'){const pw=Math.max(1,Math.round(g.rows/14)),H=Math.round(g.rows*2.3)+pw;y0=H-pw-1;meta.pole={on:true,x:-.5-pw/2,w:pw,h:H}}
+ for(let r=0;r<g.rows;r++)for(let q=0;q<g.cols;q++){const i=(r*g.cols+q)*4;if(d[i+3]<128)continue;if(white&&d[i]>232&&d[i+1]>232&&d[i+2]>232)continue;
+  if(lay==='floor')rawAdd(q,0,r,d[i],d[i+1],d[i+2]);else rawAdd(q,y0-r,0,d[i],d[i+1],d[i+2])}
+ V.full=true;syncMeta();buildDecor()}
+$('#bConv').onclick=()=>{const N=clamp(num($('#iN').value),1,MAXV);const b=$('#bConv');b.disabled=true;b.textContent='Çevriliyor…';
+ setTimeout(()=>{snapAction(()=>convert(srcImg,N,$('#iLay').value,$('#iWhite').checked,$('#iWave').checked));cam.yaw=.35;cam.pitch=.12;frame();b.textContent='🧊 Küplere çevir';b.disabled=false;closeM();toast(fmt(V.alive)+' küp yerleştirildi')},30)};
+
+/* ========== Dolum sırası ========== */
+let ordCache=null;
+function ordered(kind){compact();const key=kind+'|'+V.n+'|'+V.ver+'|'+meta.seed;if(ordCache&&ordCache.key===key)return ordCache;
+ const n=V.n,idx=new Uint32Array(n);
+ if(kind==='random'){for(let i=0;i<n;i++)idx[i]=i;const r=rng(meta.seed||1);for(let i=n-1;i>0;i--){const j=(r()*(i+1))|0,t=idx[i];idx[i]=idx[j];idx[j]=t}}
+ else if(kind==='place'){for(let i=0;i<n;i++)idx[i]=i}
+ else{const ks=new Float64Array(n),S=2097152,p=V.p,cx=(V.bmin[0]+V.bmax[0])/2,cy=(V.bmin[1]+V.bmax[1])/2,cz=(V.bmin[2]+V.bmax[2])/2;
+  for(let i=0;i<n;i++){const x=p[i*3]+4096,y=p[i*3+1]+4096,z=p[i*3+2]+4096;let k;
+   if(kind==='bottom')k=(y*8192+x)*1+z*0;else if(kind==='top')k=(8192-y)*8192+x;else if(kind==='left')k=x*8192+(8192-y);else{k=Math.floor(Math.hypot(x-4096-cx,y-4096-cy,z-4096-cz)*8)}
+   ks[i]=k*S+i}ks.sort();for(let i=0;i<n;i++)idx[i]=ks[i]%S}
+ const p=new Int16Array(n*3),c=new Uint8Array(n*4);for(let i=0;i<n;i++){const j=idx[i];p[i*3]=V.p[j*3];p[i*3+1]=V.p[j*3+1];p[i*3+2]=V.p[j*3+2];c[i*4]=V.c[j*4];c[i*4+1]=V.c[j*4+1];c[i*4+2]=V.c[j*4+2];c[i*4+3]=255}
+ gl.bindBuffer(gl.ARRAY_BUFFER,VID.pb);gl.bufferData(gl.ARRAY_BUFFER,p,gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,VID.cb);gl.bufferData(gl.ARRAY_BUFFER,c,gl.STATIC_DRAW);VID.n=n;
+ ordCache={key};return ordCache}
+
+/* ========== Çıktı karesi (GL + sayaç katmanı) ========== */
+const comp=document.createElement('canvas');
+function overlay(x,W,H,shown,total,title){const s=Math.min(W,H)/1080,cx=W/2;let y=Math.round(64*s);
+ x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
+ if(title){x.font='900 '+Math.round(40*s)+'px '+getComputedStyle(document.body).fontFamily;x.lineWidth=9*s;x.strokeStyle='#17213A';x.strokeText(title,cx,y);x.fillStyle='#FFD23F';x.fillText(title,cx,y);y+=Math.round(40*s)}
+ const bw=Math.round(Math.min(W*.8,640*s)),bh=Math.round(78*s),bx=cx-bw/2,r=16*s;
+ x.fillStyle='rgba(16,22,40,.86)';x.beginPath();x.roundRect(bx,y,bw,bh,r);x.fill();x.lineWidth=3*s;x.strokeStyle='rgba(255,255,255,.18)';x.stroke();
+ x.font='900 '+Math.round(40*s)+'px '+getComputedStyle(document.body).fontFamily;x.fillStyle='#fff';x.fillText(fmt(shown)+' / '+fmt(total),cx,y+bh*.43);
+ const pw=bw-28*s,ph=10*s,px=bx+14*s,py=y+bh-ph-10*s;x.fillStyle='rgba(255,255,255,.15)';x.beginPath();x.roundRect(px,py,pw,ph,ph/2);x.fill();
+ const f=total>0?clamp(shown/total,0,1):0;if(f>0){x.fillStyle='#E8323C';x.beginPath();x.roundRect(px,py,Math.max(ph,pw*f),ph,ph/2);x.fill()}}
+function camFor(W,H,mode,t,T){const c={...cam,t:cam.t.slice()};fit(c,W/H);c.yaw=cam.yaw;c.pitch=cam.pitch;
+ if(mode==='orbit')c.yaw=cam.yaw-.28+.56*(t/T);else if(mode==='zoom')c.dist*=1.25-.3*easeIO(Math.min(1,t/T));return c}
+const easeIO=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function frameTo(W,H,o){render({w:W,h:H,c:o.c,bg:o.bg,bgc:o.bgc,anim:o.anim,t:o.t,wave:true});comp.width=W;comp.height=H;const x=comp.getContext('2d');x.clearRect(0,0,W,H);x.drawImage(cv,0,0,W,H);if(o.cnt)overlay(x,W,H,o.shown,o.total,o.title);return comp}
+function withSize(W,H,fn){busy=true;const ow=cv.width,oh=cv.height;cv.width=W;cv.height=H;try{return fn()}finally{if(!rec){cv.width=ow;cv.height=oh;busy=false;need=true}}}
+function cubesFor(shown,total){return total>0?Math.round(clamp(shown/total,0,1)*V.alive):V.alive}
+
+/* ---- Görsel ---- */
+function pngOpts(){const f=$('#pFmt').value;let W,H;if(f==='screen'){W=cv.width;H=cv.height}else[W,H]=f.split('x').map(Number);const total=num($('#pTarget').value)||V.alive,shown=Math.min(total,num($('#pTo').value));return{W,H,total,shown,bg:$('#pBg').value,ghost:$('#pGhost').value==='1',ord:$('#pOrd').value,cnt:$('#pCnt').checked,title:$('#pTitle').value.trim()}}
+function pngRender(o){const cur=cubesFor(o.shown,o.total);const A=ordered(o.ord);const c=$('#pFmt').value==='screen'?cam:camFor(o.W,o.H,'still',0,1);
+ return withSize(o.W,o.H,()=>frameTo(o.W,o.H,{c,bg:o.bg,bgc:$('#vBgc').value,anim:{cur,from:cur,fly:1,ghost:o.ghost,vao:VID},t:.6,cnt:o.cnt,shown:o.shown,total:o.total,title:o.title}))}
+let pvT=0;function pngPrev(){clearTimeout(pvT);pvT=setTimeout(()=>{if(!V.alive)return;const o=pngOpts();const s=Math.min(1,480/Math.max(o.W,o.H));const small={...o,W:Math.round(o.W*s),H:Math.round(o.H*s)};
+ const cc=pngRender(small);const pp=$('#pPrev');pp.width=cc.width;pp.height=cc.height;pp.getContext('2d').drawImage(cc,0,0)},120)}
+$('#bPng').onclick=()=>{if(!V.alive)return toast('Önce birkaç küp koy');$('#pTarget').value=fmt(tgt());$('#pTo').value=fmt(tgt());openM('#mPng');pngPrev()};
+['#pTo','#pTarget','#pFmt','#pBg','#pGhost','#pOrd','#pCnt','#pTitle'].forEach(s=>$(s).addEventListener('input',pngPrev));
+function pngBlob(){return new Promise(r=>pngRender(pngOpts()).toBlob(r,'image/png'))}
+$('#bPngDl').onclick=async()=>{dl(await pngBlob(),'kup-kup.png');toast('Görsel indirildi')};
+$('#bPngShare').onclick=async()=>{const b=await pngBlob();const f=new File([b],'kup-kup.png',{type:'image/png'});shareIt('Görselini paylaş',f)};
+function shareIt(heading,file){const url='https://tassamet47.github.io/kup-kup/';const text='Küp küp inşa ettim! Sen de yap: '+url;
+ if(window.HG1X&&HG1X.share)HG1X.share({heading,title:'Küp Küp',text,url,file:()=>Promise.resolve(file),filename:file.name});else if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],text}).catch(()=>{});else dl(file,file.name)}
+
+/* ---- Video ---- */
+let rec=null,music=null;
+$('#bVid').onclick=()=>{if(!V.alive)return toast('Önce birkaç küp koy');const t=tgt();$('#vTarget').value=fmt(t);$('#vTo').value=fmt(t);$('#vFrom').value=fmt(Math.min(meta.lastEnd||0,t));quick();openM('#mVid')};
+function quick(){const q=$('#vQuick');q.innerHTML='';const add=(l,fn)=>{const b=document.createElement('button');b.className='chip';b.textContent=l;b.onclick=fn;q.appendChild(b)};
+ add('Baştan (0)',()=>{$('#vFrom').value='0'});if(meta.lastEnd>0)add('Kaldığı yerden ('+fmt(meta.lastEnd)+')',()=>{$('#vFrom').value=fmt(meta.lastEnd)})}
+$('#vMus').onchange=e=>{music=e.target.files[0]||null};
+$('#bRec').onclick=startRec;
+function pickMime(){for(const m of['video/mp4;codecs=avc1.640028','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'])if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m;return ''}
+async function startRec(){
+ if(!window.MediaRecorder||!comp.captureStream)return toast('Bu tarayıcı video kaydını desteklemiyor (Chrome önerilir)');
+ const total=num($('#vTarget').value)||V.alive,to=clamp(num($('#vTo').value),0,total),from=clamp(num($('#vFrom').value),0,to),D=clamp(num($('#vDur').value)||12,2,120);
+ const [W,H]=$('#vFmt').value.split('x').map(Number),ord=$('#vOrd').value,cm=$('#vCam').value,ghost=$('#vGhost').value==='1',bg=$('#vBg').value,bgc=$('#vBgc').value,cnt=$('#vCnt').checked,title=$('#vTitle').value.trim();
+ const c0=cubesFor(from,total),c1=cubesFor(to,total);ordered(ord);
+ const lead=.7,tail=2.2,T=lead+D+tail,rate=(c1-c0)/D,fly=Math.max(2,rate*.55);
+ openM('#mRec');$('#recT').textContent='Video hazırlanıyor…';$('#recA').innerHTML='<button class="b" id="recX">Vazgeç</button>';$('#recS').textContent='Bu sekmede kal; video gerçek zamanlı kaydediliyor.';
+ const box=$('#recV');box.innerHTML='';comp.width=W;comp.height=H;box.appendChild(comp);$('#recP').style.width='0';
+ busy=true;cv.width=W;cv.height=H;
+ const stream=comp.captureStream(30);let actx=null,src=null,gain=null;
+ if(music){try{actx=new AudioContext();const buf=await actx.decodeAudioData(await music.arrayBuffer());src=actx.createBufferSource();src.buffer=buf;src.loop=true;gain=actx.createGain();const dst=actx.createMediaStreamDestination();src.connect(gain).connect(dst);dst.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}catch(e){toast('Müzik okunamadı, sessiz devam')}}
+ const mime=pickMime();const mr=new MediaRecorder(stream,{mimeType:mime||undefined,videoBitsPerSecond:W*H>2e6?14e6:10e6});const chunks=[];mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ rec={stop:false};$('#recX').onclick=()=>{rec.stop=true;rec.cancel=true};
+ const draw=t=>{const k=clamp((t-lead)/D,0,1),e=k<1?easeIO(k)*.15+k*.85:1,cur=c0+(c1-c0)*e,shown=Math.min(to,Math.round(from+(to-from)*e));
+  frameTo(W,H,{c:camFor(W,H,cm,t,T),bg,bgc,anim:{cur,from:c0,fly,ghost,vao:VID},t,cnt,shown,total,title})};
+ draw(0);mr.start(250);if(src){src.start();gain.gain.setValueAtTime(1,actx.currentTime);gain.gain.linearRampToValueAtTime(1,actx.currentTime+T-1.2);gain.gain.linearRampToValueAtTime(0,actx.currentTime+T)}
+ const t0=performance.now();
+ await new Promise(res=>{const step=()=>{const t=(performance.now()-t0)/1000;if(rec.stop||t>=T){draw(Math.min(t,T));res();return}draw(t);$('#recP').style.width=(t/T*100)+'%';requestAnimationFrame(step)};requestAnimationFrame(step)});
+ await new Promise(r=>{mr.onstop=r;mr.stop()});if(src)try{src.stop();actx.close()}catch(e){}
+ const cancelled=rec.cancel;rec=null;busy=false;resize();cv.width=Math.round(cv.clientWidth*Math.min(2,devicePixelRatio||1));need=true;
+ if(cancelled){$('#mRec').classList.remove('on');return}
+ meta.lastEnd=to;saveSoon();
+ const type=(mime||'video/webm').split(';')[0],ext=type.includes('mp4')?'mp4':'webm',blob=new Blob(chunks,{type}),file=new File([blob],'kup-kup-'+fmt(to).replace(/\./g,'')+'.'+ext,{type});
+ const v=document.createElement('video');v.src=URL.createObjectURL(blob);v.controls=true;v.loop=true;v.playsInline=true;v.autoplay=true;v.muted=!music;box.innerHTML='';box.appendChild(v);
+ $('#recT').textContent='Videon hazır 🎉';$('#recP').style.width='100%';$('#recS').textContent=ext==='webm'?'Tarayıcın MP4 kaydetmiyor, WebM olarak hazırlandı. Instagram için Chrome kullanmanı öneririz.':'Bir sonraki videoda "Kaldığı yerden ('+fmt(to)+')" seçeneğiyle devam edebilirsin.';
+ $('#recA').innerHTML='<button class="b" id="recC">Kapat</button><button class="b" id="recSh">📤 Paylaş</button><button class="b gr" id="recD">⬇️ İndir</button>';
+ $('#recC').onclick=()=>$('#mRec').classList.remove('on');$('#recD').onclick=()=>dl(blob,file.name);$('#recSh').onclick=()=>shareIt('Videonu paylaş',file)}
+
+/* ========== Başlangıç ========== */
+(function intro(){const g=$('#ig'),el=$('#intro');if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.remove();return}
+ const M=['.rr...rr.','rrrr.rrrr','rrrrrrrrr','.rrrrrrr.','..rrrrr..','...rrr...','....r....'],C=['#E8323C','#FF5A4E','#E30A17','#FF6B6B'];let k=0;
+ M.forEach((row,y)=>[...row].forEach((ch,x)=>{const i=document.createElement('i');if(ch==='r'){i.style.background=C[(x+y)%4];i.style.animationDelay=(.05*((M.length-y)*3+x%3)+Math.random()*.15)+'s'}else i.style.visibility='hidden';g.appendChild(i)}));
+ const go=()=>{el.classList.add('out');setTimeout(()=>el.remove(),600)};el.addEventListener('pointerdown',go);setTimeout(go,2700)})();
+(async function init(){
+ setColor([227,10,23]);setTool('cam');
+ const s=await load();
+ if(s&&s.n){restore(s);if(s.meta&&s.meta.cam){Object.assign(cam,s.meta.cam)}else frame()}
+ else{convert(tplCanvas('tr'),2400,'pole',false,true);cam.yaw=.35;cam.pitch=.12;frame()}
+ updCnt();syncMeta();requestAnimationFrame(loop)})();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+<script>/* Ziyaret sayacı: Her Gün 1 Proje ana sayfasındaki "En çok ziyaret edilenler" için. Cihaz başına günde 1 kez sayılır. */(function(){try{var k='kup-kup',d=new Date().toISOString().slice(0,10),m='hg1v:'+k;if(localStorage.getItem(m)===d)return;localStorage.setItem(m,d);fetch('https://abacus.jasoncameron.dev/hit/hergun1proje/'+k,{keepalive:true}).catch(function(){})}catch(e){}})();</script>
+<!-- HG1X:start — ortak blok: ana site kartı, parlayan destek butonları, telefona kur, paylaşım paneli (tüm sitelerde aynı) -->
+<style id="hg1x-css">
+a[href*="shopier.com"]{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(135deg,#FFE27A 0%,#FFC53D 45%,#FF9F2E 100%)!important;color:#2B1700!important;-webkit-text-fill-color:#2B1700;font-weight:800!important;text-decoration:none!important;text-shadow:none!important;border-color:transparent!important;animation:hg1x-glow 2.4s ease-in-out infinite!important;transition:transform .15s}
+a[href*="shopier.com"] svg{color:#2B1700!important;stroke:#2B1700}
+a[href*="shopier.com"]::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-60%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-18deg);animation:hg1x-shine 3.2s ease-in-out infinite;pointer-events:none;z-index:2}
+a[href*="shopier.com"]:active{transform:scale(.96)}
+a[href*="shopier.com"].hg1x-bare{display:inline-flex;align-items:center;gap:.35em;padding:.55em 1.1em;border-radius:999px;margin-top:8px}
+@keyframes hg1x-glow{0%,100%{box-shadow:0 0 0 0 rgba(255,184,40,.65),0 4px 14px -4px rgba(255,140,0,.8)}50%{box-shadow:0 0 0 7px rgba(255,184,40,0),0 4px 22px -2px rgba(255,170,0,.95)}}
+@keyframes hg1x-shine{0%,55%{left:-60%}85%,100%{left:130%}}
+.hg1x-hub{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:calc(100% - 4px);max-width:520px;margin:18px auto;padding:13px 14px;border-radius:18px;text-decoration:none!important;text-align:left;color:#FFF6DD;background:radial-gradient(120% 140% at 0% 0%,#2C2163 0%,#141034 55%,#0D0A1F 100%);border:1.5px solid rgba(255,197,61,.55);box-shadow:0 8px 26px -10px rgba(13,10,31,.75),inset 0 0 0 1px rgba(255,255,255,.04);font-family:inherit;line-height:1.25;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+.hg1x-hub:active{transform:scale(.98)}
+.hg1x-hub span{display:block;margin:0;padding:0;background:none;border:0;box-shadow:none;text-transform:none;letter-spacing:normal;font-family:inherit}
+.hg1x-hub img{width:46px;height:46px;flex:0 0 46px;border-radius:12px;object-fit:cover;background:#0D0A1F}
+.hg1x-hub .hg1x-t{flex:1;min-width:0;display:flex!important;flex-direction:column;gap:3px}
+.hg1x-hub .hg1x-b{font-size:15px;font-weight:800;color:#FFC53D;letter-spacing:-.01em}
+.hg1x-hub .hg1x-s{font-size:12.5px;font-weight:500;color:rgba(255,246,221,.78)}
+.hg1x-hub .hg1x-ar{flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#FFC53D!important;color:#0D0A1F;font-size:18px;font-weight:900;animation:hg1x-nudge 1.8s ease-in-out infinite}
+@keyframes hg1x-nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){a[href*="shopier.com"],a[href*="shopier.com"]::after,.hg1x-hub .hg1x-ar{animation:none!important}a[href*="shopier.com"]{box-shadow:0 0 0 3px rgba(255,197,61,.35),0 4px 18px -4px rgba(255,150,0,.9)}}
+.hg1x-inst{display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;padding:11px 18px;border-radius:999px;border:1.5px solid rgba(255,197,61,.7);background:#141034;color:#FFF6DD;font-weight:800;font-size:14.5px;line-height:1.1;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 6px 18px -8px rgba(13,10,31,.8)}
+.hg1x-inst:active{transform:scale(.96)}
+.hg1x-inst-wrap{display:flex;justify-content:center;margin:12px auto}
+.hg1x-inst-wrap[hidden]{display:none!important}
+.hg1x-sh{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;background:rgba(6,4,16,.62);opacity:0;pointer-events:none;transition:opacity .2s;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.hg1x-sh.on{opacity:1;pointer-events:auto}
+.hg1x-sh *{box-sizing:border-box}
+.hg1x-box{width:100%;max-width:480px;max-height:92vh;overflow:auto;background:#141034;color:#FFF6DD;border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));border:1px solid rgba(255,197,61,.35);border-bottom:0;transform:translateY(24px);transition:transform .22s;text-align:left}
+.hg1x-sh.on .hg1x-box{transform:none}
+@media (min-width:640px){.hg1x-sh{align-items:center}.hg1x-box{border-radius:22px;border-bottom:1px solid rgba(255,197,61,.35)}}
+.hg1x-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+.hg1x-hd b{font-size:19px;font-weight:800;color:#FFC53D}
+.hg1x-x{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#FFF6DD;font-size:20px;line-height:1;cursor:pointer}
+.hg1x-pv{display:flex;justify-content:center;align-items:center;min-height:90px;margin:0 0 12px;border-radius:14px;background:rgba(0,0,0,.25);overflow:hidden}
+.hg1x-pv img,.hg1x-pv video{display:block;max-width:100%;max-height:38vh;border-radius:12px}
+.hg1x-pv span{font-size:13px;opacity:.7;padding:20px}
+.hg1x-main{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;padding:15px 16px;border:0;border-radius:16px;background:linear-gradient(135deg,#FFE27A,#FFC53D 50%,#FF9F2E);color:#2B1700;font-weight:800;font-size:16.5px;line-height:1.15;font-family:inherit;cursor:pointer;box-shadow:0 8px 22px -8px rgba(255,160,0,.8)}
+.hg1x-main svg{width:24px;height:24px;flex:none}
+.hg1x-main>span{display:block;text-align:left}
+.hg1x-main small{display:block;font-weight:600;font-size:12px;opacity:.75;margin-top:3px}
+.hg1x-main:disabled{opacity:.6}
+.hg1x-net{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 6px;margin:16px 0 6px}
+.hg1x-net button{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;color:#FFF6DD;font-weight:600;font-size:12px;line-height:1.1;font-family:inherit;cursor:pointer;padding:0;min-width:0}
+.hg1x-net i{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;color:#fff}
+.hg1x-net svg{width:25px;height:25px}
+.hg1x-tip{font-size:13px;line-height:1.45;color:rgba(255,246,221,.85);background:rgba(255,197,61,.1);border:1px solid rgba(255,197,61,.3);border-radius:12px;padding:10px 12px;margin:10px 0 0}
+.hg1x-tip[hidden]{display:none}
+.hg1x-ol{margin:4px 0 14px;padding-left:22px;line-height:1.6;font-size:15px}
+.hg1x-ol b{color:#FFC53D}
+.hg1x-p{font-size:14.5px;line-height:1.5;opacity:.88;margin:0 0 12px}
+.hg1x-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483001;background:#0D0A1F;color:#FFF6DD;border:1px solid rgba(255,197,61,.5);padding:10px 16px;border-radius:999px;font:700 14px system-ui,sans-serif;max-width:90vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+</style>
+<script>
+(function(){
+  var HUB='<a class="hg1x-hub" href="https://tassamet47.github.io/hergun1proje/" target="_blank" rel="noopener"><img src="https://tassamet47.github.io/hergun1proje/logo.webp" alt="" width="46" height="46" loading="lazy"><span class="hg1x-t"><span class="hg1x-b">Daha fazla eğlenceli ve eğitici site</span><span class="hg1x-s">Her Gün 1 Proje\'nin tüm sitelerine buradan ulaşabilirsin</span></span><span class="hg1x-ar" aria-hidden="true">→</span></a>';
+  /* ---- telefona kur ---- */
+  var IE=null, isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  function standalone(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}
+  addEventListener('beforeinstallprompt',function(e){e.preventDefault();IE=e});
+  addEventListener('appinstalled',function(){IE=null;toast('Telefonuna kuruldu 🎉');instVis()});
+  function instVis(){document.querySelectorAll('[data-hg1-install]').forEach(function(w){w.hidden=standalone()})}
+  var INST='<button type="button" class="hg1x-inst" data-hg1x-act="install">📲 <span>Telefona kur</span></button>';
+  function install(){
+    if(IE){var e=IE;IE=null;e.prompt();e.userChoice.then(function(r){if(r.outcome!=='accepted')IE=e;instVis()});return}
+    var steps=isIOS?'<ol class="hg1x-ol"><li>Bu sayfayı <b>Safari</b>\'de aç.</li><li>Alttaki <b>Paylaş</b> (kare ve yukarı ok) simgesine dokun.</li><li>Listeden <b>Ana Ekrana Ekle</b>\'yi seç.</li><li>Sağ üstteki <b>Ekle</b>\'ye dokun.</li></ol>'
+      :'<ol class="hg1x-ol"><li>Bu sayfayı <b>Chrome</b>\'da aç.</li><li>Sağ üstteki <b>⋮</b> menüsüne dokun.</li><li><b>Uygulamayı yükle</b> ya da <b>Ana ekrana ekle</b>\'yi seç.</li><li><b>Yükle</b>\'ye dokun.</li></ol>';
+    sheet('<div class="hg1x-hd"><b>Telefona kur</b><button class="hg1x-x" data-hg1x-act="close" aria-label="Kapat">×</button></div><p class="hg1x-p">Ana ekranına ekle; uygulama gibi tek dokunuşla aç, internet olmadan da çalışsın. Ücretsiz, üyelik yok.</p>'+steps+'<button class="hg1x-main" data-hg1x-act="close">Tamam</button>');
+  }
+
+  /* ---- paylaşım paneli: HG1X.share({title,text,url,image,file,heading}) ---- */
+  var IC={
+    share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>',
+    wa:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.3 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.2.5.2.5.3.1.1.1.6-.1 1.1z"/></svg>',
+    ig:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg>',
+    tt:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 2h-3.3v13.4a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9.2a6.3 6.3 0 1 0 5.3 6.2V8.6a7.6 7.6 0 0 0 4.4 1.4V6.7a4.4 4.4 0 0 1-4.4-4.4z"/></svg>',
+    fb:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.5c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.3v3.2h2.8V22h3.4z"/></svg>',
+    x:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z"/></svg>',
+    tg:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 3.6 2.9 10.8c-1.3.5-1.2 1.2-.2 1.5l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.4-1.5zM8.4 13.3l9.4-5.9c.5-.3.9-.1.5.2l-7.9 7.2-.3 3.3-1.7-4.8z"/></svg>',
+    link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.2 1.2"/><path d="M14 10a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.2-1.2"/></svg>',
+    dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>'
+  };
+  var root=null, D=null, F=null, tok=0;
+  function mount(){if(root)return;root=document.createElement('div');root.className='hg1x-sh';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.innerHTML='<div class="hg1x-box"></div>';document.body.appendChild(root);
+    root.addEventListener('click',function(e){if(e.target===root)close()});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&root.classList.contains('on'))close()})}
+  function sheet(html){mount();root.firstChild.innerHTML=html;root.classList.add('on');root.firstChild.scrollTop=0}
+  function close(){tok++;if(root)root.classList.remove('on')}
+  function toast(m){var n=document.createElement('div');n.className='hg1x-toast';n.textContent=m;document.body.appendChild(n);setTimeout(function(){n.remove()},2600)}
+  function canFiles(f){try{return !!(f&&navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){return false}}
+  function full(){return (D.text?D.text+' ':'')+D.url}
+  function copyTxt(t,msg){var ok=function(){toast(msg||'Kopyalandı ✓')};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();
+    function fb(){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){toast('Kopyalanamadı')}a.remove()}}
+  function download(){if(!F)return;var a=document.createElement('a');a.href=URL.createObjectURL(F);a.download=F.name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},5000)}
+  function tip(h){var t=root.querySelector('.hg1x-tip');t.innerHTML=h;t.hidden=false}
+  function open(u){window.open(u,'_blank','noopener')}
+  function act(a){
+    if(a==='close')return close();
+    if(a==='install')return install();
+    if(!D)return;
+    var eu=encodeURIComponent(D.url), et=encodeURIComponent(D.text||''), ef=encodeURIComponent(full());
+    if(a==='native'){
+      if(canFiles(F))return navigator.share({files:[F],title:D.title,text:full()}).catch(function(e){if(e&&e.name!=='AbortError')navigator.share({title:D.title,text:D.text,url:D.url}).catch(function(){})});
+      if(navigator.share)return navigator.share({title:D.title,text:D.text,url:D.url}).catch(function(){});
+      copyTxt(full(),'Bağlantı kopyalandı ✓');tip('Bu tarayıcıda doğrudan paylaşım yok. Metin ve bağlantı kopyalandı; istediğin uygulamaya yapıştır.');return;
+    }
+    if(a==='wa')return open('https://wa.me/?text='+ef);
+    if(a==='fb')return open('https://www.facebook.com/sharer/sharer.php?u='+eu);
+    if(a==='x')return open('https://twitter.com/intent/tweet?text='+et+'&url='+eu);
+    if(a==='tg')return open('https://t.me/share/url?url='+eu+'&text='+et);
+    if(a==='copy')return copyTxt(full(),'Bağlantı kopyalandı ✓');
+    if(a==='dl'){download();return toast('İndirildi ✓')}
+    if(a==='ig'||a==='tt'){
+      var app=a==='ig'?'Instagram':'TikTok';
+      copyTxt(full(),'Metin kopyalandı ✓');
+      if(canFiles(F)){navigator.share({files:[F]}).catch(function(){});tip('Açılan listeden <b>'+app+'</b>\'u seç. Açıklamaya yapıştırman için metin ve bağlantı panoya kopyalandı.');return}
+      if(F){download();tip((F.type.indexOf('video')===0?'Video':'Görsel')+' indirildi ve metin kopyalandı. <b>'+app+'</b>\'u aç, '+(a==='ig'?'hikâye ya da gönderi':'yeni video')+' oluştur ve galeriden seç.');return}
+      tip('Bağlantı kopyalandı. <b>'+app+'</b>'+(a==='ig'?' hikâyende <b>Bağlantı</b> çıkartmasına ya da biyografine':' videonun açıklamasına ya da biyografine')+' yapıştırabilirsin.');
+    }
+  }
+  function share(d){
+    var my=++tok;D={title:d.title||document.title,text:d.text||'',url:d.url||location.href.split('#')[0],heading:d.heading||'Paylaş'};F=null;
+    var hasMedia=!!(d.image||d.file);
+    var nets=[['wa','WhatsApp','#25D366'],['ig','Instagram','linear-gradient(45deg,#F9CE34,#EE2A7B 50%,#6228D7)'],['tt','TikTok','#000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)'],['fb','Facebook','#1877F2'],['x','X','#000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)'],['tg','Telegram','#26A5E4'],['copy','Kopyala','#3B3470']];
+    if(hasMedia)nets.push(['dl','İndir','#3B3470']);
+    sheet('<div class="hg1x-hd"><b>'+D.heading+'</b><button class="hg1x-x" data-hg1x-act="close" aria-label="Kapat">×</button></div>'
+      +(hasMedia?'<div class="hg1x-pv"><span>Hazırlanıyor…</span></div>':'')
+      +'<button class="hg1x-main" data-hg1x-act="native"'+(hasMedia?' disabled':'')+'>'+IC.share+'<span>Paylaş<small>Instagram, TikTok, WhatsApp ve diğerleri</small></span></button>'
+      +'<div class="hg1x-net">'+nets.map(function(n){return '<button type="button" data-hg1x-act="'+n[0]+'"><i style="background:'+n[2]+'">'+(IC[n[0]]||IC.link)+'</i>'+n[1]+'</button>'}).join('')+'</div>'
+      +'<p class="hg1x-tip" hidden></p>');
+    if(!hasMedia)return;
+    var src=d.file||d.image;
+    Promise.resolve(typeof src==='function'?src():src).then(function(b){
+      if(my!==tok||!b)return;
+      var name=d.filename||((d.title||'paylas').toLowerCase().replace(/[^a-z0-9ğüşöçı]+/gi,'-')+(b.type.indexOf('video')===0?(b.type.indexOf('mp4')>0?'.mp4':'.webm'):'.png'));
+      F=b instanceof File?b:new File([b],name,{type:b.type||'image/png'});
+      var pv=root.querySelector('.hg1x-pv'),u=URL.createObjectURL(F),el;
+      if(F.type.indexOf('video')===0){el=document.createElement('video');el.muted=true;el.loop=true;el.autoplay=true;el.playsInline=true;el.setAttribute('playsinline','')}else{el=new Image();el.alt='Paylaşılacak görsel'}
+      el.src=u;pv.innerHTML='';pv.appendChild(el);root.querySelector('.hg1x-main').disabled=false;
+    }).catch(function(){if(my===tok){var pv=root.querySelector('.hg1x-pv');if(pv)pv.innerHTML='<span>Görsel hazırlanamadı; bağlantıyı paylaşabilirsin.</span>';root.querySelector('.hg1x-main').disabled=false}});
+  }
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-hg1x-act]');if(b){e.preventDefault();act(b.getAttribute('data-hg1x-act'))}});
+  window.HG1X={share:share,install:install,close:close,toast:toast};
+  function fill(){
+    document.querySelectorAll('[data-hg1-install]:not([data-done])').forEach(function(el){el.innerHTML=INST;el.classList.add('hg1x-inst-wrap');el.setAttribute('data-done','')});instVis();
+    document.querySelectorAll('[data-hg1-hub]:not([data-done])').forEach(function(el){el.innerHTML=HUB;el.setAttribute('data-done','')});
+    document.querySelectorAll('a[href*="shopier.com"]:not([data-hg1x])').forEach(function(a){
+      a.setAttribute('data-hg1x','');
+      var cs=getComputedStyle(a);
+      if(cs.display==='inline'&&parseFloat(cs.paddingLeft)<4)a.classList.add('hg1x-bare');
+    });
+  }
+  fill();
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fill);
+  var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(fill,60)}).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+<!-- HG1X:end -->
+</body>
+</html>
